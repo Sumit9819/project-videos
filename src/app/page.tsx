@@ -98,7 +98,11 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Upload error:', error)
-      alert('Failed to upload video')
+      if (error instanceof Error) {
+        alert(`Failed to upload video: ${error.message}`)
+      } else {
+        alert('Failed to upload video. Please try again.')
+      }
     } finally {
       setUploading(false)
     }
@@ -129,7 +133,7 @@ export default function Home() {
                 id="title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
                 maxLength={100}
                 placeholder="Enter a descriptive title (max 100 characters)"
                 required
@@ -145,7 +149,7 @@ export default function Home() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-white"
                 maxLength={500}
                 placeholder="Enter a description for your video (max 500 characters)"
                 required
