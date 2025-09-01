@@ -19,6 +19,8 @@ export default function VideoPage() {
   const [video, setVideo] = useState<Video | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  // Use window.location.origin only on client side to avoid SSR errors
+  const [shareUrl, setShareUrl] = useState('')
 
   useEffect(() => {
     const fetchVideo = async () => {
@@ -47,6 +49,12 @@ export default function VideoPage() {
       fetchVideo()
     }
   }, [videoId])
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined' && video?.id) {
+      setShareUrl(`${window.location.origin}/video/${video.id}`)
+    }
+  }, [video?.id])
 
   if (loading) {
     return (
@@ -76,16 +84,8 @@ export default function VideoPage() {
     )
   }
 
-  const videoUrl = `/api/files/${video.filename}`
-  const thumbnailUrl = `/api/thumbnail/${video.id}`
-  // Use window.location.origin only on client side to avoid SSR errors
-  const [shareUrl, setShareUrl] = useState('')
-  
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setShareUrl(`${window.location.origin}/video/${video.id}`)
-    }
-  }, [video.id])
+  const videoUrl = video ? `/api/files/${video.filename}` : ''
+  const thumbnailUrl = video ? `/api/thumbnail/${video.id}` : ''
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
