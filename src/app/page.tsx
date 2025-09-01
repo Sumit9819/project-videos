@@ -52,6 +52,24 @@ export default function Home() {
       return
     }
 
+    // Check file size (100MB limit)
+    const maxSize = 100 * 1024 * 1024 // 100MB
+    if (file.size > maxSize) {
+      alert(`File too large. Maximum size: ${maxSize / (1024 * 1024)}MB`)
+      return
+    }
+
+    // Check title and description length
+    if (title.length > 100) {
+      alert('Title must be 100 characters or less')
+      return
+    }
+
+    if (description.length > 500) {
+      alert('Description must be 500 characters or less')
+      return
+    }
+
     setUploading(true)
 
     try {
@@ -75,7 +93,8 @@ export default function Home() {
         }
         alert('Video uploaded successfully!')
       } else {
-        throw new Error('Upload failed')
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Upload failed')
       }
     } catch (error) {
       console.error('Upload error:', error)
@@ -111,6 +130,8 @@ export default function Home() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                maxLength={100}
+                placeholder="Enter a descriptive title (max 100 characters)"
                 required
               />
             </div>
@@ -125,6 +146,8 @@ export default function Home() {
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                maxLength={500}
+                placeholder="Enter a description for your video (max 500 characters)"
                 required
               />
             </div>

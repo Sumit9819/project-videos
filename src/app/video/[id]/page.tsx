@@ -36,7 +36,8 @@ export default function VideoPage() {
           setError('Failed to load video')
         }
       } catch (err) {
-        setError('Failed to load video')
+        console.error('Error fetching video:', err)
+        setError('Failed to load video. Please try again later.')
       } finally {
         setLoading(false)
       }
@@ -77,7 +78,14 @@ export default function VideoPage() {
 
   const videoUrl = `/api/files/${video.filename}`
   const thumbnailUrl = `/api/thumbnail/${video.id}`
-  const shareUrl = `${window.location.origin}/video/${video.id}`
+  // Use window.location.origin only on client side to avoid SSR errors
+  const [shareUrl, setShareUrl] = useState('')
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setShareUrl(`${window.location.origin}/video/${video.id}`)
+    }
+  }, [video.id])
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
@@ -118,19 +126,30 @@ export default function VideoPage() {
               {/* Share Section */}
               <div className="ml-auto flex gap-2">
                 <button
-                  onClick={() => navigator.clipboard.writeText(shareUrl)}
+                  onClick={() => {
+                    if (shareUrl && navigator.clipboard) {
+                      navigator.clipboard.writeText(shareUrl).then(() => {
+                        alert('Link copied to clipboard!')
+                      }).catch(() => {
+                        alert('Failed to copy link')
+                      })
+                    }
+                  }}
                   className="bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded transition-colors"
+                  disabled={!shareUrl}
                 >
                   Copy Link
                 </button>
-                <a
-                  href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Check out this video: ${video.title}`)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded transition-colors"
-                >
-                  Share on Twitter
-                </a>
+                {shareUrl && (
+                  <a
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`Check out this video: ${video.title}`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded transition-colors"
+                  >
+                    Share on Twitter
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -140,7 +159,7 @@ export default function VideoPage() {
         <div className="mt-8 bg-white rounded-lg shadow-md p-6">
           <h2 className="text-xl font-semibold mb-4">Share Information</h2>
           <div className="space-y-2 text-sm">
-            <p><strong>Video URL:</strong> {shareUrl}</p>
+            <p><strong>Video URL:</strong> {shareUrl || 'Loading...'}</p>
             <p><strong>Title:</strong> {video.title}</p>
             <p><strong>Description:</strong> {video.description}</p>
             <p className="text-gray-500">

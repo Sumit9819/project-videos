@@ -17,6 +17,7 @@ export default function EmbedPage() {
   const videoId = params?.id as string
   const [video, setVideo] = useState<Video | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchVideo = async () => {
@@ -25,10 +26,17 @@ export default function EmbedPage() {
         if (response.ok) {
           const videos = await response.json()
           const foundVideo = videos.find((v: Video) => v.id === videoId)
-          setVideo(foundVideo || null)
+          if (foundVideo) {
+            setVideo(foundVideo)
+          } else {
+            setError('Video not found')
+          }
+        } else {
+          setError('Failed to load video')
         }
-      } catch (error) {
-        console.error('Error fetching video:', error)
+      } catch (err) {
+        console.error('Error fetching video:', err)
+        setError('Network error occurred')
       } finally {
         setLoading(false)
       }
@@ -36,21 +44,29 @@ export default function EmbedPage() {
 
     if (videoId) {
       fetchVideo()
+    } else {
+      setError('Invalid video ID')
+      setLoading(false)
     }
   }, [videoId])
 
   if (loading) {
     return (
       <div className="w-full h-screen bg-black flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+        <div className="text-white text-center">
+          <div className="animate-pulse">Loading video...</div>
+        </div>
       </div>
     )
   }
 
-  if (!video) {
+  if (error || !video) {
     return (
       <div className="w-full h-screen bg-black flex items-center justify-center">
-        <div className="text-white">Video not found</div>
+        <div className="text-white text-center">
+          <div className="text-lg mb-2">⚠️</div>
+          <div>{error || 'Video not found'}</div>
+        </div>
       </div>
     )
   }

@@ -12,10 +12,8 @@ export default function EmbedLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, padding: 0, backgroundColor: 'black' }}>
-        {children}
-      </body>
-    </html>
+    <div style={{ margin: 0, padding: 0, backgroundColor: 'black', minHeight: '100vh' }}>
+      {children}
+    </div>
   )
 }

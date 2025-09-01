@@ -15,7 +15,12 @@ async function getVideo(id: string): Promise<Video | null> {
   // In a real app, this would be a database query
   // For now, we'll simulate it
   try {
-    // Since we're in server component, we need to make an HTTP request to our API
+    // Only fetch during runtime, not during build
+    if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_BASE_URL) {
+      console.warn('Video metadata not available during build time')
+      return null
+    }
+    
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
     const response = await fetch(`${baseUrl}/api/upload`, {
       cache: 'no-store',

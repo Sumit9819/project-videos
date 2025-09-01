@@ -43,6 +43,31 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
     }
 
+    // Validate file type
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/avi', 'video/quicktime']
+    if (!allowedTypes.includes(file.type)) {
+      return NextResponse.json({ 
+        error: `Invalid file type. Allowed types: ${allowedTypes.join(', ')}` 
+      }, { status: 400 })
+    }
+
+    // Validate file size (limit to 100MB)
+    const maxSize = 100 * 1024 * 1024 // 100MB in bytes
+    if (file.size > maxSize) {
+      return NextResponse.json({ 
+        error: `File too large. Maximum size: ${maxSize / (1024 * 1024)}MB` 
+      }, { status: 400 })
+    }
+
+    // Validate title and description length
+    if (title.length > 100) {
+      return NextResponse.json({ error: 'Title must be 100 characters or less' }, { status: 400 })
+    }
+    
+    if (description.length > 500) {
+      return NextResponse.json({ error: 'Description must be 500 characters or less' }, { status: 400 })
+    }
+
     // Create uploads directory if it doesn't exist
     const uploadsDir = getStorageDir()
     if (!existsSync(uploadsDir)) {
