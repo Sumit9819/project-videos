@@ -108,15 +108,19 @@ export default function Home() {
         }
         alert('Video uploaded successfully!')
       } else {
-        // Try to parse JSON error, fallback to text if it fails
+        // Read response as text first, then try to parse as JSON
+        const responseText = await response.text()
         let errorMessage = 'Upload failed'
+        
         try {
-          const errorData = await response.json()
+          const errorData = JSON.parse(responseText)
           errorMessage = errorData.error || 'Upload failed'
         } catch {
-          const errorText = await response.text()
+          // If JSON parsing fails, use the response text directly
           errorMessage = `Upload failed: ${response.status} ${response.statusText}`
-          console.error('Server response:', errorText)
+          if (responseText) {
+            console.error('Server response:', responseText.substring(0, 200) + '...')
+          }
         }
         throw new Error(errorMessage)
       }
