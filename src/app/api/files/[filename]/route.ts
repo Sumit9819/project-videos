@@ -39,7 +39,7 @@ export async function GET(
     else if (ext === '.avi') contentType = 'video/avi'
     else if (ext === '.mov') contentType = 'video/quicktime'
 
-    return new NextResponse(file, {
+    return new NextResponse(file as unknown as BodyInit, {
       status: 200,
       headers: {
         'Content-Type': contentType,

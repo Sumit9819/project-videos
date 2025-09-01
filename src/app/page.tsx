@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface Video {
   id: string
@@ -164,10 +165,13 @@ export default function Home() {
               {videos.map((video) => (
                 <div key={video.id} className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="aspect-video bg-gray-200 relative">
-                    <img
+                    <Image
                       src={`/api/thumbnail/${video.id}`}
                       alt={video.title}
+                      width={400}
+                      height={225}
                       className="w-full h-full object-cover"
+                      unoptimized
                     />
                   </div>
                   <div className="p-4">
