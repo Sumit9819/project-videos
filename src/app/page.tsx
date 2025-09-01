@@ -18,6 +18,7 @@ export default function Home() {
   const [uploading, setUploading] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Load existing videos on component mount
@@ -37,24 +38,37 @@ export default function Home() {
     loadVideos()
   }, [])
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (file) {
+      if (file.type.startsWith('video/')) {
+        setSelectedFile(file)
+      } else {
+        alert('Please select a valid video file')
+        event.target.value = ''
+        setSelectedFile(null)
+      }
+    } else {
+      setSelectedFile(null)
+    }
+  }
+
   const handleFileUpload = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     
-    if (!fileInputRef.current?.files?.[0]) {
+    if (!selectedFile) {
       alert('Please select a video file')
       return
     }
 
-    const file = fileInputRef.current.files[0]
-    
-    if (!file.type.startsWith('video/')) {
+    if (!selectedFile.type.startsWith('video/')) {
       alert('Please select a valid video file')
       return
     }
 
     // Check file size (100MB limit)
     const maxSize = 100 * 1024 * 1024 // 100MB
-    if (file.size > maxSize) {
+    if (selectedFile.size > maxSize) {
       alert(`File too large. Maximum size: ${maxSize / (1024 * 1024)}MB`)
       return
     }
@@ -74,7 +88,7 @@ export default function Home() {
 
     try {
       const formData = new FormData()
-      formData.append('video', file)
+      formData.append('video', selectedFile)
       formData.append('title', title)
       formData.append('description', description)
 
@@ -88,13 +102,23 @@ export default function Home() {
         setVideos(prev => [newVideo, ...prev])
         setTitle('')
         setDescription('')
+        setSelectedFile(null)
         if (fileInputRef.current) {
           fileInputRef.current.value = ''
         }
         alert('Video uploaded successfully!')
       } else {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Upload failed')
+        // Try to parse JSON error, fallback to text if it fails
+        let errorMessage = 'Upload failed'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || 'Upload failed'
+        } catch {
+          const errorText = await response.text()
+          errorMessage = `Upload failed: ${response.status} ${response.statusText}`
+          console.error('Server response:', errorText)
+        }
+        throw new Error(errorMessage)
       }
     } catch (error) {
       console.error('Upload error:', error)
@@ -165,17 +189,28 @@ export default function Home() {
                 id="video"
                 ref={fileInputRef}
                 accept="video/*"
+                onChange={handleFileChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
+              {selectedFile && (
+                <div className="mt-2 text-sm text-green-600">
+                  ✓ Selected: {selectedFile.name} ({(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)
+                </div>
+              )}
+              {!selectedFile && (
+                <div className="mt-2 text-sm text-gray-500">
+                  No file selected. Choose a video file to upload.
+                </div>
+              )}
             </div>
             
             <button
               type="submit"
-              disabled={uploading}
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={uploading || !selectedFile}
+              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
-              {uploading ? 'Uploading...' : 'Upload Video'}
+              {uploading ? 'Uploading...' : selectedFile ? `Upload ${selectedFile.name}` : 'Select a video file first'}
             </button>
           </form>
         </div>
