@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": "video-host",
+  "framework": "nextjs",
+  "functions": {
+    "src/app/api/upload/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/thumbnail/[id]/route.ts": {
+      "maxDuration": 10
+    },
+    "src/app/api/files/[filename]/route.ts": {
+      "maxDuration": 15
+    }
+  },
+  "regions": ["iad1"]
+}
