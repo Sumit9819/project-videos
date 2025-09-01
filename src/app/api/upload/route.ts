@@ -5,6 +5,7 @@ import path from 'path'
 import { v4 as uuidv4 } from 'uuid'
 
 // Store video metadata in memory (in production, use a database)
+// eslint-disable-next-line prefer-const
 let videos: Array<{
   id: string
   filename: string
